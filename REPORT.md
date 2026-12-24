@@ -11,7 +11,7 @@ Verified ananyagoswami2/k-explore on main at 5c3b4df. The original README emphas
 |Persist through restart|Storage tied to browser, server controllers used memory|Fresh Node process recovered the same session, reservation ID and two seats over verified PostgreSQL TLS|
 |Keep private records isolated|Admin API lacked role checks|401, 403 and wrong-owner 404 exercised. Only admins publish, delete unbooked events and manage inquiries|
 |Deliver inquiries to staff|Timers and local records|Authenticated contact and promoter messages stored in a shared admin inbox with resolve and reopen|
-|Build and deploy|Vite built. TypeScript rejected the module resolution setting. Separate server lacked a lockfile|One lockfile, Node 24, Express 5, PostgreSQL, React, built static assets and manual Azure deployment gate. Cloud deployment untested|
+|Build and deploy|Vite built. TypeScript rejected the module resolution setting. Separate server lacked a lockfile|One lockfile, Node 24, Express 5, PostgreSQL, React, built static assets and manual Azure deployment gate. Live on Azure App Service F1|
 
 The launch path replaces the previous modal chain and static site configuration. Original artist bio, track lists, photos and journal are accessible through Artist. Native dialogs, field labels, keyboard controls, loading and error messages, theme and currency selection support the responsive directory. Existing local orders were never verified purchases and are not imported. Legacy components outside the active entry remain in source. This branch does not promise parity with every prototype interaction.
 
@@ -40,13 +40,13 @@ The model builds TF-IDF vectors from category, title and description and ranks b
 |docker build -t k-explore:review .|Initial registry certificate failure. Retry with --secret id=ca,src=/etc/ssl/certs/ca-certificates.crt succeeded. Docker Compose runtime was not exercised.|
 |git diff --check main|Passed|
 
-Not exercised on Azure, GitHub-hosted runners, physical devices, Safari or Firefox. No load test, accessibility certification, calendar client import test or exhaustive negative security testing. Original simulated payment, audio preview and broadcast controls were retired. No payment processor, recovery email, email verification, venue-specific seating diagram or third-party ticket validation. Catalog pages are fetched in batches but the UI keeps all upcoming records in memory. Rates are illustrative, limiters are per-process and staff have global access. Validate content and rights, add account recovery and manage privacy before public use.
+GitHub Actions verification passed. Live Azure HTTPS checks covered registration, authorization, booking, logout, login, retrieval and cancellation. Physical devices, Safari and Firefox remain untested. No load test, accessibility certification, calendar client import test or exhaustive negative security testing. Original simulated payment, audio preview and broadcast controls were retired. No payment processor, recovery email, email verification, venue-specific seating diagram or third-party ticket validation. Catalog pages are fetched in batches but the UI keeps all upcoming records in memory. Rates are illustrative, limiters are per-process and staff have global access. Validate content and rights, add account recovery and manage privacy before public use.
 
 ## Delivery and operations
 
 The review branch fullstack-azure-upgrade preserves the original main history. The initial GitHub authorization issue was resolved. The GitHub connector recreated the six local commits with new commit IDs. Each uploaded Git tree matched its local counterpart. The changes cover the API and authentication, React directory and tests, transactional seats, organizer workflow, Azure packaging and this report. No changes were made to AapdaSetu.
 
-See AZURE_DEPLOYMENT.md for exact portal settings. Cost estimate is $28.50 per month before credits for Linux B1, PostgreSQL B1ms and 32 GiB storage in East US. No resources were provisioned. Configure database access, HTTPS, the environment approval gate and federated identity before deployment.
+See AZURE_DEPLOYMENT.md for exact portal settings. Cost estimate is $28.50 per month before credits for Linux B1, PostgreSQL B1ms and 32 GiB storage in East US. The [live demo](https://k-explore-ananya.azurewebsites.net/) uses F1 hosting and B1ms PostgreSQL in Indonesia Central, estimated at $21.06/month before credits and additional usage. Configure database access, HTTPS, the environment approval gate and federated identity before deployment.
 
 ## Resume bullets
 
