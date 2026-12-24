@@ -1,4 +1,4 @@
-import { ArtistProfile } from '../types';
+import type { ArtistProfile } from '../types';
 
 export const ARTIST_DATA: ArtistProfile = {
   id: 'aurelia-vance-nocturne',
