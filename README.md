@@ -1,5 +1,11 @@
 # K Explore
 
+**[Open the live Azure demo](https://k-explore-ananya.azurewebsites.net/)** · [API health](https://k-explore-ananya.azurewebsites.net/api/health) · [Engineering report](REPORT.md)
+
+Try the reservation flow from start to finish. Browse events without signing in, then create a demo account with a unique password, choose a ticket tier and reserve a seat. Open **My tickets** to see the seat number, download a calendar entry or cancel the reservation. No payment is collected.
+
+The demo runs on Azure App Service Free F1 with Azure Database for PostgreSQL Flexible Server in Indonesia Central. The first visit after inactivity may take a moment while the app starts.
+
 Discover concerts, sports, theater and conferences in one directory. Fans and students can compare dates and venues and reserve seats without exchanging spreadsheets with organizers. Promoters can contact the artist team. Organizers publish events and handle requests.
 
 This is a **reservation MVP**. All bundled listings, tour dates, prices and artist material are demonstration content. Never treat a demo reference as admission to a real event.
