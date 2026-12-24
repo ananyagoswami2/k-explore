@@ -44,17 +44,7 @@ Not exercised on Azure, GitHub-hosted runners, physical devices, Safari or Firef
 
 ## Delivery and operations
 
-Local branch fullstack-azure-upgrade preserves main history. Commits f66c01a (API, database and authentication), 87d250c (React, ranking and tests), 043e7fa (seat assignment and calendar), 0f27e38 (contact and organizer journey) and 56ff107 (deployment package and runbook) precede this report. No AapdaSetu changes. GitHub integration returned 403 on tree and branch creation. The CLI also lacked effective write access. No remote PR or merge was made.
-
-To publish from the supplied Git bundle with an authenticated GitHub CLI and a credential allowed to write contents and workflows, run from the folder containing the bundle.
-
-```sh
-git clone -b fullstack-azure-upgrade k-explore.bundle k-explore-review
-cd k-explore-review
-git remote set-url origin https://github.com/ananyagoswami2/k-explore.git
-git push -u origin fullstack-azure-upgrade
-gh pr create --base main --head fullstack-azure-upgrade --title "Connect K Explore reservations to PostgreSQL and prepare Azure deployment" --body "Review account isolation, transactional seats, organizer inbox and Azure workflow. See REPORT.md for test results and limitations."
-```
+The review branch fullstack-azure-upgrade preserves the original main history. The initial GitHub authorization issue was resolved. The GitHub connector recreated the six local commits with new commit IDs. Each uploaded Git tree matched its local counterpart. The changes cover the API and authentication, React directory and tests, transactional seats, organizer workflow, Azure packaging and this report. No changes were made to AapdaSetu.
 
 See AZURE_DEPLOYMENT.md for exact portal settings. Cost estimate is $28.50 per month before credits for Linux B1, PostgreSQL B1ms and 32 GiB storage in East US. No resources were provisioned. Configure database access, HTTPS, the environment approval gate and federated identity before deployment.
 
