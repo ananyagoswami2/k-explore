@@ -1,6 +1,6 @@
 # Deploy K Explore on Azure for Students
 
-No resources were created. The following steps can spend credit. Review the portal quote, available credit and permissions before creating anything.
+The [live demo](https://k-explore-ananya.azurewebsites.net/) runs in Indonesia Central on Linux Free F1 and PostgreSQL Flexible Server B1ms with 32 GiB storage. Estimated monthly cost is $21.06 before credits and extra usage. The steps below describe a separate B1 deployment and can spend credit. Review the portal quote, available credit and permissions before creating anything.
 
 ## Design and budget
 
