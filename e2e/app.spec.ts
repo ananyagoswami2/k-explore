@@ -127,3 +127,37 @@ test("permissions, validation, admin inbox, last ticket race and owner-only canc
   expect((await a.get("bookings")).status()).toBe(401);
   await pool.end();
 });
+test("organizer publishes and removes an event using the dashboard", async ({
+  page,
+}) => {
+  const user = account(),
+    title = "Show " + randomUUID();
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  await page.request.post("/api/register", {
+    headers: { "X-K-Explore": "1" },
+    data: user,
+  });
+  await pool.query("UPDATE users SET admin=true WHERE email=$1", [user.email]);
+  await pool.end();
+  await page.route("https://**", (r) => r.abort());
+  await page.goto("/");
+  await page.getByText("Manage", { exact: true }).click();
+  for (const [name, value] of Object.entries({
+    title,
+    venue: "Great hall",
+    city: "Pune",
+    description: "Campus show",
+    starts: "2099-12-01T19:00",
+    capacity: "20",
+    price: "0",
+  }))
+    await page.locator("input[name=" + name + "]").fill(value);
+  await page.getByText("Publish event").click();
+  await expect(page.getByText("Event published")).toBeVisible();
+  await page.getByLabel("Search").fill(title);
+  await page.locator(".card").click();
+  page.on("dialog", (d) => d.accept());
+  await page.getByText("Delete event").click();
+  await expect(page.getByText("Event removed")).toBeVisible();
+  await expect(page.locator(".card")).toHaveCount(0);
+});

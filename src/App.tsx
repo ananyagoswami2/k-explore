@@ -100,10 +100,12 @@ export default function App() {
   const [show, setShow] = useState<Show | null>(null),
     [tier, setTier] = useState(0),
     [qty, setQuantity] = useState(1);
+  const resumeContact = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const money = (n: number) => formatPrice(n, currency);
   function open(p: string) {
     setPanel(p);
+    if (!p) resumeContact.current = false;
     setError("");
     setNotice("");
     if (p) dialog.current?.showModal();
@@ -142,6 +144,12 @@ export default function App() {
       }
       await refresh();
     } catch (e) {
+      if (e instanceof Error && e.message === "Sign in first") {
+        setUser(null);
+        setTickets([]);
+        setInbox([]);
+        open("Sign in");
+      }
       setError(e instanceof Error ? e.message : "Connection failed");
     } finally {
       setBusy(false);
@@ -183,9 +191,12 @@ export default function App() {
     run(
       () => api(panel === "Register" ? "register" : "login", "POST", f),
       "Signed in",
-      show ? "Reserve" : "",
+      show ? "Reserve" : resumeContact.current ? "Contact" : "",
     );
   }
+  const hasTour = events.some(
+    (e) => e.domain === "concerts" && e.title.includes("Solstice"),
+  );
   const filtered = events.filter(
     (e) =>
       (domain === "all" || e.domain === domain) &&
@@ -216,7 +227,12 @@ export default function App() {
         </a>
         <nav>
           <button onClick={() => open("Artist")}>Artist</button>
-          <button onClick={() => open(user ? "Contact" : "Sign in")}>
+          <button
+            onClick={() => {
+              resumeContact.current = true;
+              open(user ? "Contact" : "Sign in");
+            }}
+          >
             Contact
           </button>
           {user?.admin && (
@@ -252,13 +268,13 @@ export default function App() {
           <button
             className="accent"
             onClick={() => {
-              setDomain("concerts");
+              setDomain(hasTour ? "concerts" : "all");
               setCity("");
-              setQuery("Solstice");
+              setQuery(hasTour ? "Solstice" : "");
               document.querySelector("#events")?.scrollIntoView();
             }}
           >
-            Explore dates <ArrowUpRight />
+            {hasTour ? "Explore dates" : "Browse events"} <ArrowUpRight />
           </button>
         </section>
         <section id="events">
@@ -368,6 +384,7 @@ export default function App() {
         onCancel={(e) => {
           if (busy) e.preventDefault();
           else {
+            resumeContact.current = false;
             setPanel("");
             setShow(null);
           }
