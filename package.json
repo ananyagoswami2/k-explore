@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "node --use-system-ca --env-file-if-exists=.env server/index.js",
+    "migrate": "node --use-system-ca --env-file-if-exists=.env server/db.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint server src/App.tsx src/similar.ts e2e && prettier --check server/*.js src/App.tsx src/app.css e2e/*.ts",
+    "e2e": "playwright test"
   },
   "keywords": [
     "events",
@@ -21,19 +26,32 @@
   "license": "MIT",
   "dependencies": {
     "canvas-confetti": "^1.9.4",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "lucide-react": "^1.70.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "jsdom": "^31.0.0",
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

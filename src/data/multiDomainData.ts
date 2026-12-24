@@ -1,4 +1,4 @@
-import { DomainEvent } from '../types';
+import type { DomainEvent } from '../types';
 
 export const MULTI_DOMAIN_EVENTS: DomainEvent[] = [
   // =========================================================================
