@@ -11,7 +11,7 @@
     "start": "node --use-system-ca --env-file-if-exists=.env server/index.js",
     "migrate": "node --use-system-ca --env-file-if-exists=.env server/db.js",
     "typecheck": "tsc --noEmit",
-    "lint": "prettier --check server/*.js src/App.tsx src/app.css e2e/*.ts",
+    "lint": "oxlint server src/App.tsx src/similar.ts e2e && prettier --check server/*.js src/App.tsx src/app.css e2e/*.ts",
     "e2e": "playwright test"
   },
   "keywords": [
@@ -45,6 +45,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "jsdom": "^31.0.0",
+    "oxlint": "^1.99.0",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
