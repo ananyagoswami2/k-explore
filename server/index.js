@@ -129,7 +129,7 @@ api.get("/events", async (req, res) => {
     })
     .parse(req.query);
   const { rows } = await pool.query(
-    `SELECT e.*,json_agg(json_build_object('id',t.id,'name',t.name,'price',t.price,'left',t.capacity-coalesce((SELECT sum(quantity) FROM bookings WHERE tier=t.id),0)) ORDER BY t.price) tiers
+    `SELECT e.*,json_agg(json_build_object('id',t.id,'name',t.name,'price',t.price,'capacity',t.capacity,'left',t.capacity-coalesce((SELECT sum(quantity) FROM bookings WHERE tier=t.id),0)) ORDER BY t.price) tiers
  FROM events e JOIN tiers t ON e.id=t.event WHERE starts>now() AND strpos(lower(concat_ws(' ',title,city,venue,domain,description)),lower($1))>0 GROUP BY e.id ORDER BY starts,e.id LIMIT 100 OFFSET $2`,
     [q, offset],
   );
@@ -143,15 +143,19 @@ api.get("/bookings", async (req, res) =>
   res.json(
     (
       await pool.query(
-        "SELECT b.id,quantity,title,starts,city,venue,name,price FROM bookings b JOIN tiers t ON b.tier=t.id JOIN events e ON e.id=t.event WHERE owner=$1 ORDER BY starts",
+        "SELECT b.id,ARRAY(SELECT number FROM seats WHERE booking=b.id ORDER BY number) seats,quantity,title,starts,city,venue,name,price FROM bookings b JOIN tiers t ON b.tier=t.id JOIN events e ON e.id=t.event WHERE owner=$1 ORDER BY starts",
         [req.user.id],
       )
     ).rows,
   ),
 );
 api.post("/bookings", async (req, res) => {
-  const { tier, quantity } = z
-    .object({ tier: z.uuid(), quantity: z.int().min(1).max(8) })
+  const { tier, quantity, first } = z
+    .object({
+      tier: z.uuid(),
+      first: z.int().positive().optional(),
+      quantity: z.int().min(1).max(8),
+    })
     .strict()
     .parse(req.body);
   res.status(201).json(
@@ -178,7 +182,31 @@ api.post("/bookings", async (req, res) => {
         )
       ).rows[0];
       if (!booking) fail(409, "You already reserved this tier");
-      return booking;
+      // The tier lock serializes seat assignment even across app instances.
+      const occupied = new Set(
+        (
+          await c.query("SELECT number FROM seats WHERE tier=$1", [tier])
+        ).rows.map((r) => r.number),
+      );
+      const seats = [];
+      for (
+        let n = first ?? 1;
+        n <= t.capacity && seats.length < quantity;
+        n++
+      ) {
+        if (!occupied.has(n)) seats.push(n);
+        else if (first) break;
+      }
+      if (seats.length !== quantity)
+        fail(
+          409,
+          "Seats unavailable. Choose another start or use automatic assignment.",
+        );
+      await c.query(
+        "INSERT INTO seats(booking,tier,number) SELECT $1,$2,unnest($3::int[])",
+        [booking.id, tier, seats],
+      );
+      return { ...booking, seats };
     }),
   );
 });
@@ -272,7 +300,7 @@ api.delete("/events/:id", async (req, res) => {
 });
 api.use((req, res) => res.status(404).json({ error: "Unknown endpoint" }));
 app.use(express.static("dist"));
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   if (err.http) return res.status(err.http).json({ error: err.message });
   if (err.code === "23503")
     return res.status(409).json({ error: "Event has reservations" });

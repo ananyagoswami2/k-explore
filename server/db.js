@@ -58,6 +58,16 @@ if (import.meta.main) {
         readFileSync(new URL("./001.sql", import.meta.url), "utf8"),
       );
     if (
+      (
+        await c.query(
+          "INSERT INTO migrations VALUES ('002') ON CONFLICT DO NOTHING",
+        )
+      ).rowCount
+    )
+      await c.query(
+        readFileSync(new URL("./002.sql", import.meta.url), "utf8"),
+      );
+    if (
       process.env.SEED_DEMO === "true" &&
       (
         await c.query(

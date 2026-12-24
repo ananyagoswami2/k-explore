@@ -18,9 +18,16 @@ type Show = {
   domain: string;
   description: string;
   image: string;
-  tiers: { id: string; name: string; left: number; price: number }[];
+  tiers: {
+    id: string;
+    name: string;
+    capacity: number;
+    left: number;
+    price: number;
+  }[];
 };
 type Booking = Pick<Show, "id" | "title" | "city" | "venue" | "starts"> & {
+  seats: number[];
   quantity: number;
   name: string;
   price: number;
@@ -39,6 +46,31 @@ const date = (s: string) =>
     dateStyle: "medium",
     timeStyle: "short",
   });
+function downloadCalendar(t: Booking) {
+  const clean = (s: string) =>
+    s.replace(/[\\;,]/g, "\\$&").replace(/[\r\n]+/g, " ");
+  const utc = (d: Date) =>
+    d.toISOString().slice(0, 19).replace(/[-:]/g, "") + "Z";
+  const data = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//K Explore//Reservations//EN",
+    "BEGIN:VEVENT",
+    "UID:" + t.id + "@k-explore",
+    "DTSTAMP:" + utc(new Date()),
+    "DTSTART:" + utc(new Date(t.starts)),
+    "SUMMARY:" + clean(t.title),
+    "LOCATION:" + clean(t.venue + ", " + t.city),
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([data], { type: "text/calendar" }));
+  a.download = "event.ics";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 async function api(path: string, method = "GET", body?: unknown) {
   const response = await fetch("/api/" + path, {
     method,
@@ -89,12 +121,13 @@ export default function App() {
     setTickets(me ? await api("bookings") : []);
     setInbox(me?.admin ? await api("inquiries") : []);
     let list: Show[] = [];
-    do {
+    for (;;) {
       const batch = await api("events?offset=" + list.length);
       list = list.concat(batch);
       if (batch.length < 100) break;
-    } while (true);
+    }
     setEvents(list);
+    setShow((old) => list.find((x) => x.id === old?.id) ?? old);
   }
   async function run(action?: () => Promise<unknown>, message = "", next = "") {
     setBusy(true);
@@ -126,7 +159,11 @@ export default function App() {
     if (panel === "Reserve" && show)
       return run(
         () =>
-          api("bookings", "POST", { tier: show.tiers[tier].id, quantity: qty }),
+          api("bookings", "POST", {
+            tier: show.tiers[tier].id,
+            quantity: qty,
+            first: f.first ? Number(f.first) : undefined,
+          }),
         "Reservation confirmed",
         "My tickets",
       );
@@ -386,7 +423,7 @@ export default function App() {
             <h3>{show.title}</h3>
             <p>{show.venue}</p>
             <p>{show.description}</p>
-            <form onSubmit={submit}>
+            <form key={show.id} onSubmit={submit}>
               <label>
                 Ticket tier
                 <select
@@ -412,6 +449,17 @@ export default function App() {
                   max={Math.min(8, show.tiers[tier].left)}
                   value={qty || ""}
                   onChange={(e) => setQuantity(+e.target.value)}
+                />
+              </label>
+              <label>
+                First seat (optional, consecutive within this tier)
+                <input
+                  key={tier}
+                  type="number"
+                  min="1"
+                  max={show.tiers[tier].capacity - qty + 1}
+                  placeholder="Automatic assignment"
+                  name="first"
                 />
               </label>
               <p>
@@ -470,7 +518,11 @@ export default function App() {
                 <p>
                   {t.quantity} × {t.name} · {money(t.quantity * t.price)}
                 </p>
+                <p>Seats {t.seats.join(", ")}</p>
                 <p>Reference {t.id}</p>
+                <button onClick={() => downloadCalendar(t)}>
+                  Add to calendar
+                </button>
                 {Date.parse(t.starts) > Date.now() && (
                   <button
                     disabled={busy}

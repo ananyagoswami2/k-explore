@@ -35,10 +35,12 @@ test("discovery, responsive layout, sign-up, reservation, reload, inquiry, cance
   };
   await credentials();
   await button("Register").click();
+  await page.getByLabel(/First seat/).fill("7");
   await button("Confirm reservation").click();
   await expect(page.getByText(/Reservation confirmed/)).toBeVisible();
   await page.reload();
   await button("My tickets (1)").click();
+  await expect(page.getByText("Seats 7")).toBeVisible();
   await expect(page.getByText(/Reference/)).toBeVisible();
   await button("Close").click();
   await button("Contact").click();
